@@ -8,8 +8,9 @@ runs only during that time as well.
 
 | Action | Effect |
 |---|---|
-| Click on the panel icon | Shows the current monitor and the **Follow the mouse** switch |
+| Click on the panel icon | Shows the current monitor, the **Follow the mouse** switch and **Map the buttons…** |
 | **Follow the mouse** off | Stops the worker and maps the tablet back to all displays |
+| **Map the buttons…** (or right click → Configure → Buttons) | Maps the 2 stylus buttons and the 4 tablet keys (click, undo/redo, scroll, any keyboard shortcut, disabled…) |
 
 ## Installation
 
@@ -35,3 +36,8 @@ Python 3, and `msgfmt` (gettext) to compile translations.
   monitor loses a strip at the bottom) so circles aren't stretched.
 - Monitor layout changes are picked up within 10 s; `follow.py reset` restores the full
   area and the whole-desktop mapping.
+- Button mappings are applied with `follow.py buttons stylus:2=undo pad:1=keys:<Primary>z …`
+  (`xsetwacom set <device> Button <n> <action>`), 1.5 s after the tablet is plugged (so
+  csd-wacom is done configuring it) and on every settings change. They are applied whether
+  following is on or off. Keyboard shortcuts come from the settings' shortcut picker (GTK
+  accelerators) and are converted to xsetwacom's `key ctrl shift z` syntax.

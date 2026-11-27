@@ -13,6 +13,17 @@ const TABLET_TYPES = [
     Clutter.InputDeviceType.ERASER_DEVICE,
     Clutter.InputDeviceType.TABLET_DEVICE,
 ];
+// Settings key -> follow.py button ("<device>:<physical button>").
+const BUTTONS = {
+    "pen-lower": "stylus:2",
+    "pen-upper": "stylus:3",
+    "pad-1": "pad:1",
+    "pad-2": "pad:2",
+    "pad-3": "pad:3",
+    "pad-4": "pad:4",
+};
+// Lets csd-wacom finish configuring a freshly plugged tablet before we map its buttons.
+const BUTTONS_DELAY_MS = 1500;
 
 Gettext.bindtextdomain(UUID, GLib.get_home_dir() + "/.local/share/locale");
 
@@ -28,6 +39,8 @@ class WacomFollowApplet extends Applet.IconApplet {
         this.script = metadata.path + "/follow.py";
         this._proc = null;
         this._monitor = null;     // monitor the stylus is mapped to, as reported by follow.py
+        this._plugged = false;
+        this._buttonsTimer = 0;
 
         this.set_applet_icon_symbolic_name("input-tablet");
 
@@ -44,9 +57,17 @@ class WacomFollowApplet extends Applet.IconApplet {
             this._update();
         });
         this.menu.addMenuItem(this._switch);
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        // Opens the settings on their "Buttons" page (second tab of the layout).
+        this.menu.addAction(_("Map the buttons…"), () => this.configureApplet(1));
 
         this.settings = new Settings.AppletSettings(this, metadata.uuid, instanceId);
         this.settings.bind("follow", "follow", () => this._update());
+        for (const key in BUTTONS) {
+            this.settings.bind(key, key.replace(/-/g, "_"), () => this._queueButtons());
+            this.settings.bind(key + "-shortcut", key.replace(/-/g, "_") + "_shortcut",
+                () => this._queueButtons());
+        }
 
         this._seat = Clutter.get_default_backend().get_default_seat();
         this._seatIds = [
@@ -64,6 +85,9 @@ class WacomFollowApplet extends Applet.IconApplet {
     // Single place that reconciles the worker, the visibility and the menu with the state.
     _update() {
         const plugged = this._tabletPlugged();
+        if (plugged && !this._plugged)
+            this._queueButtons();
+        this._plugged = plugged;
         if (plugged && this.follow)
             this._start();
         else
@@ -127,12 +151,35 @@ class WacomFollowApplet extends Applet.IconApplet {
             Gio.Subprocess.new(["python3", this.script, "reset"], Gio.SubprocessFlags.NONE);
     }
 
+    // Debounced: plugging a tablet adds several devices, and settings change key by key.
+    _queueButtons() {
+        if (this._buttonsTimer)
+            GLib.source_remove(this._buttonsTimer);
+        this._buttonsTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, BUTTONS_DELAY_MS, () => {
+            this._buttonsTimer = 0;
+            if (this._plugged)
+                this._applyButtons();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _applyButtons() {
+        const specs = Object.entries(BUTTONS).map(([key, button]) => {
+            const prop = key.replace(/-/g, "_");
+            const action = this[prop] === "shortcut" ? "keys:" + this[prop + "_shortcut"] : this[prop];
+            return `${button}=${action}`;
+        });
+        Gio.Subprocess.new(["python3", this.script, "buttons", ...specs], Gio.SubprocessFlags.NONE);
+    }
+
     on_applet_clicked() {
         this.menu.toggle();
     }
 
     on_applet_removed_from_panel() {
         this._seatIds.forEach(id => this._seat.disconnect(id));
+        if (this._buttonsTimer)
+            GLib.source_remove(this._buttonsTimer);
         this._stop(this._tabletPlugged());
         this.settings.finalize();
     }

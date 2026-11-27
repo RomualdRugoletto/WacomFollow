@@ -32,3 +32,77 @@ msgstr "En attente de la tablette…"
 #: applet.js
 msgid "The tablet follower stopped unexpectedly."
 msgstr "Le suivi de la tablette s'est arrêté de façon inattendue."
+
+#: applet.js
+msgid "Map the buttons…"
+msgstr "Configurer les boutons…"
+
+# settings-schema.json (layout and button mapping)
+msgid "General"
+msgstr "Général"
+
+msgid "Monitor"
+msgstr "Écran"
+
+msgid "Buttons"
+msgstr "Boutons"
+
+msgid "Stylus"
+msgstr "Stylet"
+
+msgid "Tablet keys (left to right)"
+msgstr "Touches de la tablette (de gauche à droite)"
+
+msgid "Lower button"
+msgstr "Bouton du bas"
+
+msgid "Upper button"
+msgstr "Bouton du haut"
+
+msgid "Key 1"
+msgstr "Touche 1"
+
+msgid "Key 2"
+msgstr "Touche 2"
+
+msgid "Key 3"
+msgstr "Touche 3"
+
+msgid "Key 4"
+msgstr "Touche 4"
+
+msgid "Shortcut"
+msgstr "Raccourci"
+
+msgid "Default"
+msgstr "Par défaut"
+
+msgid "Left click"
+msgstr "Clic gauche"
+
+msgid "Middle click"
+msgstr "Clic milieu"
+
+msgid "Right click"
+msgstr "Clic droit"
+
+msgid "Back"
+msgstr "Précédent"
+
+msgid "Forward"
+msgstr "Suivant"
+
+msgid "Undo"
+msgstr "Annuler"
+
+msgid "Redo"
+msgstr "Rétablir"
+
+msgid "Scroll by dragging"
+msgstr "Défiler en glissant"
+
+msgid "Keyboard shortcut"
+msgstr "Raccourci clavier"
+
+msgid "Disabled"
+msgstr "Désactivé"

@@ -1,7 +1,204 @@
 {
+    "layout": {
+        "type": "layout",
+        "pages": [
+            "general",
+            "buttons"
+        ],
+        "general": {
+            "type": "page",
+            "title": "General",
+            "sections": [
+                "general-follow"
+            ]
+        },
+        "general-follow": {
+            "type": "section",
+            "title": "Monitor",
+            "keys": [
+                "follow"
+            ]
+        },
+        "buttons": {
+            "type": "page",
+            "title": "Buttons",
+            "sections": [
+                "buttons-pen",
+                "buttons-pad"
+            ]
+        },
+        "buttons-pen": {
+            "type": "section",
+            "title": "Stylus",
+            "keys": [
+                "pen-lower",
+                "pen-lower-shortcut",
+                "pen-upper",
+                "pen-upper-shortcut"
+            ]
+        },
+        "buttons-pad": {
+            "type": "section",
+            "title": "Tablet keys (left to right)",
+            "keys": [
+                "pad-1",
+                "pad-1-shortcut",
+                "pad-2",
+                "pad-2-shortcut",
+                "pad-3",
+                "pad-3-shortcut",
+                "pad-4",
+                "pad-4-shortcut"
+            ]
+        }
+    },
     "follow": {
         "type": "switch",
         "default": true,
         "description": "Follow the mouse"
+    },
+    "pen-lower": {
+        "type": "combobox",
+        "default": "default",
+        "description": "Lower button",
+        "options": {
+            "Default": "default",
+            "Left click": "left",
+            "Middle click": "middle",
+            "Right click": "right",
+            "Back": "back",
+            "Forward": "forward",
+            "Undo": "undo",
+            "Redo": "redo",
+            "Scroll by dragging": "pan",
+            "Keyboard shortcut": "shortcut",
+            "Disabled": "disabled"
+        }
+    },
+    "pen-lower-shortcut": {
+        "type": "keybinding",
+        "default": "",
+        "description": "Shortcut",
+        "dependency": "pen-lower=shortcut"
+    },
+    "pen-upper": {
+        "type": "combobox",
+        "default": "default",
+        "description": "Upper button",
+        "options": {
+            "Default": "default",
+            "Left click": "left",
+            "Middle click": "middle",
+            "Right click": "right",
+            "Back": "back",
+            "Forward": "forward",
+            "Undo": "undo",
+            "Redo": "redo",
+            "Scroll by dragging": "pan",
+            "Keyboard shortcut": "shortcut",
+            "Disabled": "disabled"
+        }
+    },
+    "pen-upper-shortcut": {
+        "type": "keybinding",
+        "default": "",
+        "description": "Shortcut",
+        "dependency": "pen-upper=shortcut"
+    },
+    "pad-1": {
+        "type": "combobox",
+        "default": "default",
+        "description": "Key 1",
+        "options": {
+            "Default": "default",
+            "Left click": "left",
+            "Middle click": "middle",
+            "Right click": "right",
+            "Back": "back",
+            "Forward": "forward",
+            "Undo": "undo",
+            "Redo": "redo",
+            "Scroll by dragging": "pan",
+            "Keyboard shortcut": "shortcut",
+            "Disabled": "disabled"
+        }
+    },
+    "pad-1-shortcut": {
+        "type": "keybinding",
+        "default": "",
+        "description": "Shortcut",
+        "dependency": "pad-1=shortcut"
+    },
+    "pad-2": {
+        "type": "combobox",
+        "default": "default",
+        "description": "Key 2",
+        "options": {
+            "Default": "default",
+            "Left click": "left",
+            "Middle click": "middle",
+            "Right click": "right",
+            "Back": "back",
+            "Forward": "forward",
+            "Undo": "undo",
+            "Redo": "redo",
+            "Scroll by dragging": "pan",
+            "Keyboard shortcut": "shortcut",
+            "Disabled": "disabled"
+        }
+    },
+    "pad-2-shortcut": {
+        "type": "keybinding",
+        "default": "",
+        "description": "Shortcut",
+        "dependency": "pad-2=shortcut"
+    },
+    "pad-3": {
+        "type": "combobox",
+        "default": "default",
+        "description": "Key 3",
+        "options": {
+            "Default": "default",
+            "Left click": "left",
+            "Middle click": "middle",
+            "Right click": "right",
+            "Back": "back",
+            "Forward": "forward",
+            "Undo": "undo",
+            "Redo": "redo",
+            "Scroll by dragging": "pan",
+            "Keyboard shortcut": "shortcut",
+            "Disabled": "disabled"
+        }
+    },
+    "pad-3-shortcut": {
+        "type": "keybinding",
+        "default": "",
+        "description": "Shortcut",
+        "dependency": "pad-3=shortcut"
+    },
+    "pad-4": {
+        "type": "combobox",
+        "default": "default",
+        "description": "Key 4",
+        "options": {
+            "Default": "default",
+            "Left click": "left",
+            "Middle click": "middle",
+            "Right click": "right",
+            "Back": "back",
+            "Forward": "forward",
+            "Undo": "undo",
+            "Redo": "redo",
+            "Scroll by dragging": "pan",
+            "Keyboard shortcut": "shortcut",
+            "Disabled": "disabled"
+        }
+    },
+    "pad-4-shortcut": {
+        "type": "keybinding",
+        "default": "",
+        "description": "Shortcut",
+        "dependency": "pad-4=shortcut"
     }
 }

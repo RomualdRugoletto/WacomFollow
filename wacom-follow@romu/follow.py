@@ -4,6 +4,9 @@
 Usage:
   follow.py         run until killed; prints "mapped <monitor>" on every remap
   follow.py reset   map the stylus back to the whole desktop and restore its full area
+  follow.py buttons <device>:<n>=<action>...
+                    map buttons, e.g. `stylus:2=undo pad:1=keys:<Primary><Shift>z`
+                    (device: stylus or pad, n: physical button, action: see ACTIONS)
 
 The stylus can't leave its mapped monitor, so any monitor change comes from the
 mouse: we poll the pointer position (XQueryPointer via ctypes, no dependency)
@@ -21,6 +24,25 @@ import time
 POLL_S = 0.25
 DEVICE_CHECK_S = 2.0
 MONITOR_CHECK_S = 10.0
+BUTTONS_WAIT_S = 10.0
+
+# Applet action ids -> xsetwacom actions ("keys:<accel>" is handled in action()).
+ACTIONS = {
+    "left": "button 1",
+    "middle": "button 2",
+    "right": "button 3",
+    "back": "button 8",
+    "forward": "button 9",
+    "undo": "key ctrl z",
+    "redo": "key ctrl shift z",
+    "pan": "pan",
+    "disabled": "button 0",
+}
+# X button numbers of the pad keys, left to right (checked on an Intuos PT M; 4 to 7 are
+# reserved for scrolling).
+PAD_BUTTONS = [3, 1, 8, 9]
+GTK_MODIFIERS = {"primary": "ctrl", "control": "ctrl", "ctrl": "ctrl", "shift": "shift",
+                 "alt": "alt", "mod1": "alt", "super": "super", "meta": "meta", "hyper": "hyper"}
 
 
 def run(*args):
@@ -37,10 +59,44 @@ def monitors():
     return out
 
 
+def devices():
+    """{"stylus": xinput id, "pad": id, ...} from `xsetwacom --list devices`."""
+    return {t.lower(): i for i, t in re.findall(r"id:\s*(\d+)\s+type:\s*(\S+)",
+                                                run("xsetwacom", "--list", "devices"))}
+
+
 def stylus():
     """(name, xinput id) of the stylus, or None if the tablet is unplugged."""
     m = re.search(r"^(.*?stylus)\s+id:\s*(\d+)", run("xsetwacom", "--list", "devices"), re.M)
     return (m.group(1).strip(), m.group(2)) if m else None
+
+
+def action(name, default):
+    """xsetwacom action for an applet action id; `default` is the button's own number."""
+    if name.startswith("keys:"):
+        # GTK accelerator from the settings ("<Primary><Shift>z", several joined by "::").
+        accel = name[5:].split("::")[0]
+        mods = re.findall(r"<(\w+)>", accel)
+        key = re.sub(r"<\w+>", "", accel)
+        if not key:
+            return str(default)
+        words = [GTK_MODIFIERS.get(m.lower(), m.lower()) for m in mods]
+        return " ".join(["key"] + words + [key.lower() if len(key) == 1 else key])
+    return ACTIONS.get(name, str(default))
+
+
+def buttons(specs):
+    """Apply `<device>:<n>=<action>` specs, waiting for the tablet to show up in xsetwacom."""
+    deadline = time.monotonic() + BUTTONS_WAIT_S
+    while not (devs := devices()) and time.monotonic() < deadline:
+        time.sleep(POLL_S)
+    for spec in specs:
+        target, _, name = spec.partition("=")
+        kind, _, n = target.partition(":")
+        if kind not in devs:
+            continue
+        n = PAD_BUTTONS[int(n) - 1] if kind == "pad" else int(n)
+        subprocess.run(["xsetwacom", "set", devs[kind], "Button", str(n), action(name, n)])
 
 
 def apply(dev, mon):
@@ -109,4 +165,9 @@ def follow():
 
 
 if __name__ == "__main__":
-    reset() if sys.argv[1:] == ["reset"] else follow()
+    if sys.argv[1:] == ["reset"]:
+        reset()
+    elif sys.argv[1:2] == ["buttons"]:
+        buttons(sys.argv[2:])
+    else:
+        follow()
