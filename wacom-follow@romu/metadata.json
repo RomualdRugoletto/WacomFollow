@@ -1,0 +1,7 @@
+{
+    "uuid": "wacom-follow@romu",
+    "name": "Wacom Follow",
+    "description": "Map the graphics tablet to the monitor under the mouse (shown only while a tablet is plugged)",
+    "icon": "input-tablet",
+    "max-instances": 1
+}

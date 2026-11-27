@@ -1,0 +1,7 @@
+{
+    "follow": {
+        "type": "switch",
+        "default": true,
+        "description": "Follow the mouse"
+    }
+}
